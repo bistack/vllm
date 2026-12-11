@@ -134,17 +134,13 @@ class BufferSafeTensors:
 
     def __init__(
         self,
-        path: str,
         buffer: torch.Tensor,
         header: dict[str, Any],
-        data_start: int,
     ):
-        """*buffer* holds the file's data section; *header* is the file's
-        parsed header and *data_start* is the offset of the data section
-        within the file."""
-        self._path = path
+        """*buffer* holds the file's data section and *header* is the
+        file's parsed header. The header's offsets are relative to the
+        start of the data section, so they index *buffer* directly."""
         self._buffer = buffer
-        self._data_start = data_start
         self._raw: torch.Tensor = buffer.view(torch.uint8)
         self._specs = self._parse_header(header)
 

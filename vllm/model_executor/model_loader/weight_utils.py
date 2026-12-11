@@ -1148,7 +1148,6 @@ class _PrefetchedFile:
         self.contexts = ExitStack()
         self.file: IO[bytes] | None = None
         self.size = 0
-        self.mapped: BufferSafeTensors | None = None
 
     def close(self) -> None:
         self.contexts.close()
@@ -1276,9 +1275,7 @@ def _prefetched_checkpoint_files(
                 # A failed read must not close the fd while other reads use it.
                 concurrent.futures.wait(reads)
             if map_after_prefetch and not stopped.is_set():
-                result.mapped = result.contexts.enter_context(
-                    BufferSafeTensors(path, dest, header, data_start)
-                )
+                result.contexts.enter_context(BufferSafeTensors(dest, header))
             return result
         except BaseException:
             result.close()
